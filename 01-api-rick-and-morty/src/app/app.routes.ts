@@ -1,0 +1,15 @@
+import { Routes } from '@angular/router';
+import { ErrorComponent } from './components/web/error-component/error-component';
+import { HomeComponent } from './components/web/home-component/home-component';
+import { CharacterListComponent } from './components/web/character-list-component/character-list-component';
+import { CaracterDetailComponent } from './components/web/character-detail-component/caracter-detail-component';
+
+export const routes: Routes = [
+  { path: '', redirectTo: '/home', pathMatch: 'full' },
+
+  { path: 'home', component: HomeComponent },
+  { path: 'character/list', component: CharacterListComponent },
+  { path: 'caracter/detail/:id', component: CaracterDetailComponent },
+  { path: '**', component: ErrorComponent, pathMatch: 'full' },
+
+];

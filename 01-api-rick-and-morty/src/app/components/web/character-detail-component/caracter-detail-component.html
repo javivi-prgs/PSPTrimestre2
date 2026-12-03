@@ -1,0 +1,32 @@
+@if (resourceCharacter.isLoading()){
+  <div class="d-flex justify-content-center mt-5">
+    <div class="spinner-border" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+} @else if (resourceCharacter.error()){
+  <div class="alert alert-danger p-2" role="alert">
+    <p>Error al cargar los personaje</p>
+  </div>
+} @else if (resourceCharacter.value(); as character){
+  <div class="row mt-5">
+    <div class="col-md-4">
+      <img [src]="character.image" [alt]="character.name" class="img-round">
+    </div>
+    <div class="col-md-8">
+      <h1 class="card-title h4 fw-bold text-secondary">{{character.name}}</h1>
+      <h1 class="badge bg-success p-1">{{character.status}}</h1>
+      <h1 class="badge bg-info p-1">{{character.species}}</h1>
+      <h1 class="badge bg-secondary p-1">{{character.gender}}</h1>
+      <p class="animate__animated animate__fadeInLeft animate__delay-1s"><strong>Location: </strong>{{character.location.name}}</p>
+      <p class="animate__animated animate__fadeInLeft animate__delay-2s"><strong>Origin: </strong>{{character.origin.name}}</p>
+    </div>
+    <div class="col-md-4">
+      <ul class="col-md-4">
+        @for (episode of character.episode; track episode) {
+          <li>{{episode}}</li>
+        }
+      </ul>
+    </div>
+  </div>
+}
