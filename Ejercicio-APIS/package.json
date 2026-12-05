@@ -1,5 +1,6 @@
 {
   "name": "ejercicio-apis",
+  "author": "Javi Anton Martinez",
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
