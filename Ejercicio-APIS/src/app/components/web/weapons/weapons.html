@@ -1,0 +1,49 @@
+@if (resourcesWeapons.isLoading()) {
+  <div class="d-flex justify-content-center mt-5">
+    <div class="spinner-border" role="status">
+      <span class="visually-hidden">Cargando...</span>
+    </div>
+  </div>
+} @else if (resourcesWeapons.error()) {
+  <div class="alert alert-danger p-2" role="alert">
+    <p>Error al cargar las armas de Monster Hunter</p>
+  </div>
+} @else if (resourcesWeapons.value(); as armas) {
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-3">
+    @for (arma of armas; track arma.id) {
+      <div class="col animate__animated animate__fadeIn">
+        <div class="card h-100 shadow-sm rounded" [routerLink]="['/weapons/detail', arma.id]">
+          @if (arma.assets?.image) {
+            <img [src]="arma.assets?.image" [alt]="arma.name" class="card-img-top" />
+          }
+          <div class="card-body">
+            <h2 class="card-title h5">{{ arma.name }}</h2>
+            <span class="badge bg-info">{{ arma.type }}</span>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="d-flex justify-content-center align-items-center gap-3 mt-4">
+    <button
+      type="button"
+      class="btn btn-outline-primary"
+      [disabled]="currentPage() <= 1"
+      (click)="currentPage.set(currentPage() - 1)"
+    >
+      Anterior
+    </button>
+
+    <span>Página {{ currentPage() }}</span>
+
+    <button
+      type="button"
+      class="btn btn-outline-primary"
+      [disabled]="armas.length < 20"
+      (click)="currentPage.set(currentPage() + 1)"
+    >
+      Siguiente
+    </button>
+  </div>
+}

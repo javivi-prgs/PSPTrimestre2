@@ -1,0 +1,52 @@
+<div class="container mt-4">
+  <a routerLink="/valorant" class="btn btn-secondary mb-3">Volver a Valorant</a>
+
+  @if (agentResource.isLoading()) {
+    <div class="d-flex justify-content-center mt-5">
+      <div class="spinner-border" role="status">
+        <span class="visually-hidden">Cargando...</span>
+      </div>
+    </div>
+  } @else if (agentResource.error()) {
+    <div class="alert alert-danger" role="alert">
+      Error al cargar el detalle del agente.
+    </div>
+  } @else if (agentResource.value(); as rawAgent) {
+    <div class="card shadow-sm">
+      <div class="row g-0">
+        <div class="col-md-4 p-3 text-center">
+          @if (rawAgent?.fullPortrait || rawAgent?.displayIcon) {
+            <img
+              [src]="rawAgent.fullPortrait || rawAgent.displayIcon"
+              [alt]="rawAgent.displayName || 'Agente de Valorant'"
+              class="img-fluid rounded"
+            />
+          }
+        </div>
+        <div class="col-md-8">
+          <div class="card-body">
+            <h1 class="card-title h3">{{ rawAgent?.displayName || 'Detalle del agente' }}</h1>
+            @if (rawAgent?.role?.displayName) {
+              <span class="badge bg-primary mb-2">{{ rawAgent.displayName }}</span>
+            }
+            @if (rawAgent?.description) {
+              <p class="card-text">{{ rawAgent.description }}</p>
+            }
+
+            @if (rawAgent?.abilities?.length) {
+              <h2 class="h5 mt-3">Habilidades</h2>
+              <ul class="list-group list-group-flush">
+                @for (ability of rawAgent.abilities; track $index) {
+                  <li class="list-group-item">
+                    <strong>{{ ability?.displayName || 'Habilidad' }}:</strong>
+                    {{ ability?.description }}
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

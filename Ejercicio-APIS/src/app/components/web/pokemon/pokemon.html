@@ -1,0 +1,50 @@
+
+@if (resourcesPokemon.isLoading()) {
+  <div class="d-flex justify-content-center mt-5">
+    <div class="spinner-border" role="status">
+      <span class="visually-hidden">Cargando...</span>
+    </div>
+  </div>
+} @else if (resourcesPokemon.error()) {
+  <div class="alert alert-danger p-2" role="alert">
+    <p>Error al cargar las cartas de Pokémon</p>
+  </div>
+} @else if (resourcesPokemon.value(); as respuesta) {
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-3">
+    @for (card of respuesta.data; track card.id) {
+      <div class="col animate__animated animate__fadeIn">
+        <div class="card h-100 shadow-sm rounded" [routerLink]="['/pokemon/detail', card.id]">
+          <img [src]="card.images?.small" [alt]="card.name" class="card-img-top" />
+          <div class="card-body">
+            <h2 class="card-title h5">{{ card.name }}</h2>
+            @if (card.types?.length) {
+              <span class="badge bg-info">{{ card.types?.[0] }}</span>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+
+  <div class="d-flex justify-content-center align-items-center gap-3 mt-4">
+    <button
+      type="button"
+      class="btn btn-outline-primary"
+      [disabled]="currentPage() <= 1"
+      (click)="currentPage.set(currentPage() - 1)"
+    >
+      Anterior
+    </button>
+
+    <span>Página {{ currentPage() }}</span>
+
+    <button
+      type="button"
+      class="btn btn-outline-primary"
+      (click)="currentPage.set(currentPage() + 1)"
+    >
+      Siguiente
+    </button>
+  </div>
+}

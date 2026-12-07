@@ -1,0 +1,42 @@
+<div class="container mt-4">
+  <a routerLink="/weapons" class="btn btn-secondary mb-3">Volver a armas</a>
+
+  @if (detailResource.isLoading()) {
+    <div class="d-flex justify-content-center mt-5">
+      <div class="spinner-border" role="status">
+        <span class="visually-hidden">Cargando...</span>
+      </div>
+    </div>
+  } @else if (detailResource.error()) {
+    <div class="alert alert-danger" role="alert">
+      Error al cargar el detalle del arma.
+    </div>
+  } @else if (detailResource.value(); as arma) {
+    <div class="card shadow-sm">
+      <div class="row g-0">
+        <div class="col-md-4 p-3 text-center">
+          @if (arma.assets?.image) {
+            <img
+              [src]="arma.assets?.image"
+              [alt]="arma.name"
+              class="img-fluid rounded"
+            />
+          }
+        </div>
+        <div class="col-md-8">
+          <div class="card-body">
+            <h1 class="card-title h3">{{ arma.name }}</h1>
+            <p class="mb-1"><strong>Tipo:</strong> {{ arma.type }}</p>
+            <p class="mb-1"><strong>Rareza:</strong> {{ arma.rarity }}</p>
+            @if (arma.damageType) {
+              <p class="mb-1"><strong>Tipo de daño:</strong> {{ arma.damageType }}</p>
+            }
+            @if (arma.attack?.display) {
+              <p class="mb-1"><strong>Ataque:</strong> {{ arma.attack.display }}</p>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

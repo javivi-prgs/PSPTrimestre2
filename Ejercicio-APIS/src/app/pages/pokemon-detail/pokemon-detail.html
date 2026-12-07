@@ -1,0 +1,46 @@
+<div class="container mt-4">
+  <a routerLink="/pokemon" class="btn btn-secondary mb-3">Volver a Pokémon</a>
+
+  @if (pokemonResource.isLoading()) {
+    <div class="d-flex justify-content-center mt-5">
+      <div class="spinner-border" role="status">
+        <span class="visually-hidden">Cargando...</span>
+      </div>
+    </div>
+  } @else if (pokemonResource.error()) {
+    <div class="alert alert-danger" role="alert">
+      Error al cargar el detalle de la carta.
+    </div>
+  } @else if (pokemonResource.value(); as card) {
+    <div class="card shadow-sm">
+      <div class="row g-0">
+        <div class="col-md-4 p-3 text-center">
+          @if (card.images?.large) {
+            <img
+              [src]="card.images?.large"
+              [alt]="card.name"
+              class="img-fluid rounded"
+            />
+          }
+        </div>
+        <div class="col-md-8">
+          <div class="card-body">
+            <h1 class="card-title h3">{{ card.name }}</h1>
+            @if (card.hp) {
+              <p class="mb-1"><strong>HP:</strong> {{ card.hp }}</p>
+            }
+            @if (card.types?.length) {
+              <p class="mb-1"><strong>Tipos:</strong> {{ card.types.join(', ') }}</p>
+            }
+            @if (card.rarity) {
+              <p class="mb-1"><strong>Rareza:</strong> {{ card.rarity }}</p>
+            }
+            @if (card.set?.name) {
+              <p class="mb-1"><strong>Set:</strong> {{ card.set.name }}</p>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

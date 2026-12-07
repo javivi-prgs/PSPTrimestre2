@@ -1,0 +1,27 @@
+@if (resourcesCharacters.isLoading()) {
+  <div class="d-flex justify-content-center mt-5">
+    <div class="spinner-border" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+} @else if (resourcesCharacters.error()) {
+  <div class="alert alert-danger p-2" role="alert">
+    <p>Error al cargar los agentes</p>
+  </div>
+} @else if (resourcesCharacters.value(); as respuesta) {
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-3">
+    @for (char of respuesta.data; track char.uuid) {
+      <div class="col animate__animated animate__fadeIn">
+        <div class="card h-100 shadow-sm rounded" [routerLink]="['/valorant/detail', char.uuid]">
+          <img [src]="char.displayIcon" [alt]="char.displayName" class="card-img-top" />
+          <div class="card-body">
+            <h2 class="card-title h5">{{ char.displayName }}</h2>
+            @if (char.role?.displayName) {
+              <span class="badge bg-info">{{ char.role?.displayName }}</span>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+}
