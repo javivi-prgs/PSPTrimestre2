@@ -1,4 +1,4 @@
 export const environment = {
   production: false,
-  urlBase: 'https://backend-movies-amber.vercel.app/api/v1/movies',
+  urlBase: 'http://localhost:3000/api/v1/series',
 };

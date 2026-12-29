@@ -1,0 +1,70 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+}
+
+.detail-page {
+  flex: 1 1 auto;
+}
+
+.hero-card {
+  background:
+    radial-gradient(circle at top right, rgba(34, 211, 238, 0.12), transparent 45%),
+    linear-gradient(135deg, var(--app-surface-2) 0%, var(--app-surface) 100%);
+  color: var(--app-text);
+  overflow: hidden;
+}
+
+.hero-card form,
+.hero-card form > div,
+.img-item-row {
+  min-width: 0;
+}
+
+.min-w-0 {
+  min-width: 0;
+}
+
+.preview-card {
+  top: 1.5rem;
+}
+
+.preview-poster {
+  height: 260px;
+  object-fit: cover;
+  display: block;
+  background-color: var(--app-surface-2);
+}
+
+.form-control::placeholder {
+  color: var(--app-muted);
+}
+
+.form-control:focus {
+  border-color: var(--app-accent);
+  box-shadow: 0 0 0 0.2rem rgba(124, 92, 255, 0.25);
+}
+
+.btn-delete-hover:hover {
+  background-color: #dc3545 !important;
+  border-color: #dc3545 !important;
+  color: #fff !important;
+}
+
+.btn-delete-confirm {
+  background-color: #dc3545;
+  border-color: #dc3545;
+  color: #fff;
+}
+
+.btn-delete-confirm:hover {
+  background-color: #bb2d3b;
+  border-color: #b02a37;
+  color: #fff;
+}
+
+.text-danger-red {
+  color: #f87171;
+}
+

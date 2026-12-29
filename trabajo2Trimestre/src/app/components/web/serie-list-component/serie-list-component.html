@@ -1,1 +1,218 @@
-<p>serie-list-component works!</p>
+<section class="list-page bg-black text-white py-5">
+  <div class="container px-4">
+    <!-- Cabecera -->
+    <div class="header-card rounded-4 p-4 mb-4 border border-secondary">
+      <div class="row align-items-center g-3">
+        <div class="col-12 col-lg-7">
+          <span class="badge bg-danger bg-opacity-25 text-danger border border-danger mb-2">
+            Catálogo
+          </span>
+          <h1 class="h2 fw-bold mb-1">Todas las series</h1>
+          <p class="text-secondary mb-0 small">
+            Mostrando {{ series().length }} de {{ filteredSeries().length }} series registradas
+          </p>
+        </div>
+
+        <div class="col-12 col-lg-5 d-flex justify-content-lg-end">
+          <a routerLink="/serie/new" class="btn btn-danger px-4 fw-semibold">
+            + Nueva serie
+          </a>
+        </div>
+      </div>
+
+      <!-- Barra de filtros -->
+      <div class="row g-3 mt-3 pt-3 border-top border-secondary">
+        <div class="col-12 col-md-7">
+          <input
+            type="search"
+            class="form-control bg-dark text-white border-secondary"
+            placeholder="Buscar por título o sinopsis..."
+            [ngModel]="searchTerm()"
+            (ngModelChange)="searchTerm.set($event); onFilterChange()"
+          />
+        </div>
+        <div class="col-12 col-md-5">
+          <select
+            class="form-select bg-dark text-white border-secondary"
+            [ngModel]="selectedCategory()"
+            (ngModelChange)="selectedCategory.set($event); onFilterChange()"
+          >
+            <option value="">Todas las categorías</option>
+            @for (cat of serieService.availableCategoria(); track cat.nombre) {
+              <option [value]="cat.nombre">{{ cat.nombre }}</option>
+            }
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Error de mutación -->
+    @if (serieService.mutationError()) {
+      <div class="alert alert-danger border-secondary mb-4" role="alert">
+        {{ serieService.mutationError() }}
+      </div>
+    }
+
+    <!-- Estado de carga -->
+    @if (serieService.seriesResource.isLoading()) {
+      <div class="text-center py-5">
+        <div class="spinner-border text-danger" role="status">
+          <span class="visually-hidden">Cargando...</span>
+        </div>
+        <p class="text-secondary mt-3 mb-0">Cargando catálogo de series...</p>
+      </div>
+    } @else if (serieService.seriesResource.error()) {
+      <div class="card bg-dark text-white border-secondary text-center p-5 rounded-4">
+        <p class="text-danger fw-semibold mb-2">No se pudieron cargar las series</p>
+        <p class="text-secondary small mb-4">Comprueba la conexión con el servidor e inténtalo de nuevo.</p>
+        <div>
+          <button
+            type="button"
+            class="btn btn-danger px-4"
+            (click)="serieService.seriesResource.reload()"
+          >
+            Reintentar
+          </button>
+        </div>
+      </div>
+    } @else if (series().length === 0) {
+      <div class="card bg-dark text-white border-secondary text-center p-5 rounded-4">
+        <h2 class="h5 fw-bold mb-2">No hay series que coincidan</h2>
+        <p class="text-secondary small mb-4">
+          Prueba a limpiar los filtros o añade una nueva serie al catálogo.
+        </p>
+        <div class="d-flex justify-content-center gap-2">
+          @if (searchTerm() || selectedCategory()) {
+            <button
+              type="button"
+              class="btn btn-outline-light"
+              (click)="searchTerm.set(''); selectedCategory.set('')"
+            >
+              Limpiar filtros
+            </button>
+          }
+          <a routerLink="/serie/new" class="btn btn-danger">+ Añadir serie</a>
+        </div>
+      </div>
+    } @else {
+      <!-- Grid de series -->
+      <div class="row g-4">
+        @for (serie of series(); track serie._id) {
+          <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+            <article class="card serie-card bg-dark text-white border-secondary h-100 rounded-4 overflow-hidden">
+              <a [routerLink]="['/serie/detail', serie._id]" class="text-decoration-none text-white">
+                <div class="poster-wrapper position-relative">
+                  <img
+                    [src]="serie.imagenes[0] || 'https://placehold.co/400x260/171d31/9aa7c7?text=Sin+Imagen'"
+                    [alt]="serie.titulo"
+                    class="serie-poster w-100"
+                  />
+                  @if (serie.numeroCapitulos) {
+                    <span class="badge bg-black bg-opacity-75 border border-secondary position-absolute top-0 end-0 m-2">
+                      {{ serie.numeroCapitulos }} caps
+                    </span>
+                  }
+                </div>
+              </a>
+
+              <div class="card-body d-flex flex-column p-3">
+                <a [routerLink]="['/serie/detail', serie._id]" class="text-decoration-none text-white">
+                  <h2 class="h6 fw-bold mb-1 text-truncate" [title]="serie.titulo">
+                    {{ serie.titulo }}
+                  </h2>
+                </a>
+
+                <p class="text-secondary small mb-2">
+                  {{ serie.fechaEmision | date: 'yyyy' }}
+                </p>
+
+                <div class="d-flex flex-wrap gap-1 mb-3">
+                  @for (cat of serie.categorias.slice(0, 3); track cat.nombre) {
+                    <span class="badge bg-danger bg-opacity-25 text-danger border border-danger">
+                      {{ cat.nombre }}
+                    </span>
+                  }
+                </div>
+
+                <p class="text-secondary small sinopsis-clamp mb-3">
+                  {{ serie.sinopsis }}
+                </p>
+
+                <div class="mt-auto pt-2 border-top border-secondary d-flex gap-2">
+                  @if (confirmDeleteId() === serie._id) {
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-delete-confirm flex-fill"
+                      [disabled]="serieService.isMutating()"
+                      (click)="confirmDelete(serie._id, $event)"
+                    >
+                      Confirmar
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-light flex-fill"
+                      (click)="cancelDelete($event)"
+                    >
+                      Cancelar
+                    </button>
+                  } @else {
+                    <a
+                      [routerLink]="['/serie/detail', serie._id]"
+                      class="btn btn-sm btn-outline-light flex-fill"
+                    >
+                      Ver / Editar
+                    </a>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-secondary text-secondary btn-delete-hover"
+                      (click)="requestDelete(serie._id, $event)"
+                    >
+                      Eliminar
+                    </button>
+                  }
+                </div>
+              </div>
+            </article>
+          </div>
+        }
+      </div>
+
+      <!-- Paginación Bootstrap -->
+      @if (totalPages() > 1) {
+        <nav aria-label="Paginación de series" class="d-flex justify-content-center mt-5">
+          <ul class="pagination mb-0">
+            <li class="page-item" [class.disabled]="serieService.currentPage() === 1">
+              <button
+                type="button"
+                class="page-link"
+                [disabled]="serieService.currentPage() === 1"
+                (click)="onPageChange(serieService.currentPage() - 1)"
+              >
+                Anterior
+              </button>
+            </li>
+
+            @for (page of pages(); track page) {
+              <li class="page-item" [class.active]="serieService.currentPage() === page">
+                <button type="button" class="page-link" (click)="onPageChange(page)">
+                  {{ page }}
+                </button>
+              </li>
+            }
+
+            <li class="page-item" [class.disabled]="serieService.currentPage() === totalPages()">
+              <button
+                type="button"
+                class="page-link"
+                [disabled]="serieService.currentPage() === totalPages()"
+                (click)="onPageChange(serieService.currentPage() + 1)"
+              >
+                Siguiente
+              </button>
+            </li>
+          </ul>
+        </nav>
+      }
+    }
+  </div>
+</section>

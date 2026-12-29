@@ -1,39 +1,34 @@
 export interface ApiResponseSeries {
   status: boolean;
-  data: Serie[];
-  info: Info;
+  message: string;
+  results: Serie[];
 }
 
 export interface ApiResponseSerie {
   status: boolean;
-  data: Serie;
+  message: string;
+  results: Serie;
 }
 
 export interface ApiResponseCategorias {
   status: boolean;
-  data: Categoria[];
+  message: string;
+  results: Categoria[];
 }
 
 export interface Categoria {
-  _id?: string;
-  category: string;
-  image: string;
+  nombre: string;
+  imagen: string;
 }
 
 export interface Serie {
   _id: string;
-  imgs: string[];
-  title: string;
+  imagenes: string[];
+  titulo: string;
   categorias: Categoria[];
-  numEpisodes?: number;
-  bornDate: Date | string;
+  numeroCapitulos: number;
+  fechaEmision: Date | string;
   sinopsis: string;
-}
-
-export interface Info {
-  total: number;
-  pageSize: string;
-  page: string;
 }
 
 export type SeriePayload = Omit<Serie, '_id'>;

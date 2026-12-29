@@ -1,1 +1,273 @@
-<p>serie-detail-component works!</p>
+<section class="detail-page bg-black text-white py-5">
+  <div class="container px-4">
+    <!-- Breadcrumb / volver -->
+    <div class="mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <a routerLink="/serie/list" class="btn btn-outline-light btn-sm">
+        ← Volver al catálogo
+      </a>
+      @if (isEditMode()) {
+        <span class="badge bg-danger bg-opacity-25 text-danger border border-danger">
+          Modo edición
+        </span>
+      } @else {
+        <span class="badge bg-danger bg-opacity-25 text-danger border border-danger">
+          Nueva serie
+        </span>
+      }
+    </div>
+
+    @if (isEditMode() && serieService.movieDetailResource.isLoading()) {
+      <div class="text-center py-5">
+        <div class="spinner-border text-danger" role="status">
+          <span class="visually-hidden">Cargando...</span>
+        </div>
+        <p class="text-secondary mt-3 mb-0">Cargando ficha de la serie...</p>
+      </div>
+    } @else if (isEditMode() && serieService.movieDetailResource.error()) {
+      <div class="card bg-dark text-white border-secondary text-center p-5 rounded-4">
+        <p class="text-danger fw-semibold mb-2">No se pudo cargar la serie</p>
+        <p class="text-secondary small mb-4">Es posible que no exista o haya un error de conexión.</p>
+        <div>
+          <a routerLink="/serie/list" class="btn btn-danger px-4">Volver al catálogo</a>
+        </div>
+      </div>
+    } @else {
+      <div class="row g-4">
+        
+        <div class="col-12 col-lg-4">
+          <div class="card bg-dark text-white border-secondary rounded-4 overflow-hidden sticky-lg-top preview-card">
+            <img
+              [src]="imagenes()[0] || 'https://placehold.co/500x320/171d31/9aa7c7?text=Vista+Previa'"
+              [alt]="serieForm.controls.titulo.value || 'Vista previa'"
+              class="preview-poster w-100"
+            />
+            <div class="card-body p-4">
+              <h2 class="h5 fw-bold mb-1">
+                {{ serieForm.controls.titulo.value || 'Título de la serie' }}
+              </h2>
+              <p class="text-secondary small mb-3">
+                {{ serieForm.controls.numeroCapitulos.value || 0 }} capítulos
+                @if (serieForm.controls.fechaEmision.value) {
+                  · {{ serieForm.controls.fechaEmision.value | date: 'yyyy' }}
+                }
+              </p>
+              <div class="d-flex flex-wrap gap-1">
+                @for (cat of selectedCategorias(); track cat.nombre) {
+                  <span class="badge bg-danger bg-opacity-25 text-danger border border-danger">
+                    {{ cat.nombre }}
+                  </span>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna derecha: Formulario -->
+        <div class="col-12 col-lg-8">
+          <div class="card hero-card text-white border-secondary rounded-4 p-4 p-lg-5">
+            <h1 class="h3 fw-bold mb-4">
+              {{ isEditMode() ? 'Editar serie' : 'Registrar nueva serie' }}
+            </h1>
+
+            @if (serieService.mutationError()) {
+              <div class="alert alert-danger border-secondary mb-4" role="alert">
+                {{ serieService.mutationError() }}
+              </div>
+            }
+
+            <form [formGroup]="serieForm" (ngSubmit)="onSubmit()" class="d-grid gap-4">
+              <!-- Título -->
+              <div>
+                <label for="titulo" class="form-label fw-semibold">Título *</label>
+                <input
+                  id="titulo"
+                  type="text"
+                  class="form-control bg-dark text-white border-secondary"
+                  formControlName="titulo"
+                  placeholder="Ej. Breaking Bad"
+                />
+                @if (serieForm.controls.titulo.invalid && serieForm.controls.titulo.touched) {
+                  <div class="text-danger small mt-1">El título es obligatorio (mínimo 2 caracteres).</div>
+                }
+              </div>
+
+              <!-- Fecha y capítulos -->
+              <div class="row g-3">
+                <div class="col-12 col-md-6">
+                  <label for="fechaEmision" class="form-label fw-semibold">Fecha de estreno *</label>
+                  <input
+                    id="fechaEmision"
+                    type="date"
+                    class="form-control bg-dark text-white border-secondary"
+                    formControlName="fechaEmision"
+                  />
+                  @if (serieForm.controls.fechaEmision.invalid && serieForm.controls.fechaEmision.touched) {
+                    <div class="text-danger small mt-1">La fecha de estreno es obligatoria.</div>
+                  }
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label for="numeroCapitulos" class="form-label fw-semibold">Número de capítulos *</label>
+                  <input
+                    id="numeroCapitulos"
+                    type="number"
+                    min="1"
+                    class="form-control bg-dark text-white border-secondary"
+                    formControlName="numeroCapitulos"
+                  />
+                </div>
+              </div>
+
+              <!-- Sinopsis -->
+              <div>
+                <label for="sinopsis" class="form-label fw-semibold">Sinopsis *</label>
+                <textarea
+                  id="sinopsis"
+                  rows="4"
+                  class="form-control bg-dark text-white border-secondary"
+                  formControlName="sinopsis"
+                  placeholder="Describe brevemente la trama de la serie..."
+                ></textarea>
+                @if (serieForm.controls.sinopsis.invalid && serieForm.controls.sinopsis.touched) {
+                  <div class="text-danger small mt-1">La sinopsis es obligatoria (mínimo 5 caracteres).</div>
+                }
+              </div>
+
+              <!-- Imágenes -->
+              <div class="border-top border-secondary pt-4">
+                <label class="form-label fw-semibold">Imágenes (URLs)</label>
+                <div class="input-group mb-3">
+                  <input
+                    type="url"
+                    class="form-control bg-dark text-white border-secondary"
+                    placeholder="https://ejemplo.com/imagen.jpg"
+                    [ngModel]="newImgUrl()"
+                    [ngModelOptions]="{ standalone: true }"
+                    (ngModelChange)="newImgUrl.set($event)"
+                    (keydown.enter)="$event.preventDefault(); addImage()"
+                  />
+                  <button type="button" class="btn btn-outline-light" (click)="addImage()">
+                    + Añadir
+                  </button>
+                </div>
+
+                @if (imagenes().length > 0) {
+                  <div class="d-grid gap-2">
+                    @for (img of imagenes(); track $index) {
+                      <div class="d-flex align-items-center justify-content-between bg-dark border border-secondary rounded-3 px-3 py-2 gap-2 img-item-row">
+                        <span class="small text-secondary text-truncate flex-grow-1 min-w-0">{{ img }}</span>
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-outline-secondary text-secondary flex-shrink-0"
+                          (click)="removeImage($index)"
+                        >
+                          Quitar
+                        </button>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+
+              <!-- Categorías -->
+              <div class="border-top border-secondary pt-4">
+                <label class="form-label fw-semibold d-block mb-2">Categorías</label>
+
+                @if (serieService.availableCategoria().length > 0) {
+                  <div class="d-flex flex-wrap gap-2 mb-3">
+                    @for (cat of serieService.availableCategoria(); track cat.nombre) {
+                      <button
+                        type="button"
+                        class="btn btn-sm"
+                        [class.btn-danger]="isCategorySelected(cat)"
+                        [class.btn-outline-light]="!isCategorySelected(cat)"
+                        (click)="toggleCategory(cat)"
+                      >
+                        {{ cat.nombre }}
+                      </button>
+                    }
+                  </div>
+                }
+
+                <div class="row g-2">
+                  <div class="col-12 col-sm-5">
+                    <input
+                      type="text"
+                      class="form-control form-control-sm bg-dark text-white border-secondary"
+                      placeholder="Nueva categoría..."
+                      [ngModel]="newCatName()"
+                      [ngModelOptions]="{ standalone: true }"
+                      (ngModelChange)="newCatName.set($event)"
+                    />
+                  </div>
+                  <div class="col-12 col-sm-5">
+                    <input
+                      type="url"
+                      class="form-control form-control-sm bg-dark text-white border-secondary"
+                      placeholder="URL imagen categoría (opcional)"
+                      [ngModel]="newCatImage()"
+                      [ngModelOptions]="{ standalone: true }"
+                      (ngModelChange)="newCatImage.set($event)"
+                    />
+                  </div>
+                  <div class="col-12 col-sm-2 d-grid">
+                    <button type="button" class="btn btn-sm btn-outline-light" (click)="addCustomCategory()">
+                      Añadir
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Botones de acción -->
+              <div class="border-top border-secondary pt-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                  @if (isEditMode()) {
+                    @if (confirmDelete()) {
+                      <div class="d-flex align-items-center gap-2">
+                        <span class="small text-danger-red fw-semibold">¿Seguro?</span>
+                        <button
+                          type="button"
+                          class="btn btn-delete-confirm btn-sm"
+                          [disabled]="serieService.isMutating()"
+                          (click)="onDelete()"
+                        >
+                          Sí, eliminar
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-outline-light btn-sm"
+                          (click)="confirmDelete.set(false)"
+                        >
+                          Cancelar
+                        </button>
+                      </div>
+                    } @else {
+                      <button
+                        type="button"
+                        class="btn btn-outline-secondary text-secondary btn-delete-hover"
+                        (click)="confirmDelete.set(true)"
+                      >
+                        Eliminar serie
+                      </button>
+                    }
+                  }
+                </div>
+
+                <div class="d-flex gap-2 ms-auto">
+                  <a routerLink="/serie/list" class="btn btn-outline-light px-4">Cancelar</a>
+                  <button
+                    type="submit"
+                    class="btn btn-danger px-4 fw-semibold"
+                    [disabled]="serieService.isMutating()"
+                  >
+                    {{ serieService.isMutating() ? 'Guardando...' : (isEditMode() ? 'Guardar cambios' : 'Crear serie') }}
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</section>

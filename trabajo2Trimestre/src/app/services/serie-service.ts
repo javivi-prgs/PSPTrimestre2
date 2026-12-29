@@ -21,28 +21,18 @@ export class SerieService {
   readonly mutationError = signal<string | null>(null);
 
   readonly totalSeries = computed<number>(() => {
-    if (this.seriesResource.hasValue()) {
-      const num = this.seriesResource.value()?.info.total as number;
-      return num;
-    }
-    return 1;
+    return this.seriesResource.value()?.results?.length ?? 0;
   });
 
   // CRUD
-  //TODOS
-  readonly seriesResource = httpResource<ApiResponseSeries>(() => ({
-    url: environment.urlBase + '/paginated',
-    params: {
-      page: this.currentPage(),
-      limit: this.pageSize(),
-    },
-  }));
+  // TODOS
+  readonly seriesResource = httpResource<ApiResponseSeries>(() => environment.urlBase);
 
   readonly categoryResource = httpResource<ApiResponseCategorias>(
-    () => environment.urlBase + '/genres',
+    () => environment.urlBase + '/categories',
   );
 
-  readonly availableCategoria = computed(() => this.categoryResource.value()?.data ?? []);
+  readonly availableCategoria = computed(() => this.categoryResource.value()?.results ?? []);
 
   constructor() {
     document.addEventListener('visibilitychange', () => {
@@ -67,7 +57,7 @@ export class SerieService {
     if (!id || id === 'new') {
       return undefined;
     }
-    return environment.urlBase + '/movie/' + id;
+    return environment.urlBase + '/serie/' + id;
   });
 
   //CREATE SERIE (POST)
