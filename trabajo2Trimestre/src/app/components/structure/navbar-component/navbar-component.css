@@ -1,0 +1,92 @@
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 0.9rem 2rem;
+  background-color: #141414;
+  color: #ffffff;
+  border-bottom: 1px solid #2a2a2a;
+}
+
+.navbar__logo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.navbar__icon {
+  color: #e50914;
+}
+
+.navbar__nav {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.navbar__nav a {
+  color: #b3b3b3;
+  text-decoration: none;
+  font-size: 0.95rem;
+  transition: color 0.2s;
+}
+
+.navbar__nav a:hover,
+.navbar__nav a.active {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.navbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.navbar__search {
+  padding: 0.45rem 0.85rem;
+  border-radius: 6px;
+  border: 1px solid #333;
+  background-color: #222;
+  color: #fff;
+  outline: none;
+}
+input::placeholder {
+  color: #ffffff;
+  opacity: 1;
+}
+
+.navbar__search:focus {
+  border-color: #e50914;
+}
+
+.btn-add {
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  background-color: #e50914;
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: background-color 0.2s;
+}
+
+.btn-add:hover {
+  background-color: #f40612;
+}
+
+/* Adaptación para móvil */
+@media (max-width: 768px) {
+  .navbar {
+    flex-wrap: wrap;
+    padding: 0.9rem 1rem;
+  }
+
+  .navbar__search {
+    width: 140px;
+  }
+}

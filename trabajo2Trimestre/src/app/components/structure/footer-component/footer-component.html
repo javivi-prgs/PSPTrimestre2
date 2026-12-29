@@ -1,1 +1,38 @@
-<p>footer-component works!</p>
+<footer class="bg-dark text-white border-top border-secondary py-4 mt-auto">
+  <div class="container-fluid px-4">
+    <div class="row gy-3 align-items-center">
+      <!-- Marca y descripción -->
+      <div class="col-12 col-md-4 text-center text-md-start">
+        <a routerLink="/series" class="text-white text-decoration-none fw-bold fs-5 d-inline-flex align-items-center gap-2">
+          <span class="text-danger">▶</span>
+          SeriesApp
+        </a>
+        <p class="text-secondary small mb-0 mt-1">
+          Tu catálogo personal de series y categorías.
+        </p>
+      </div>
+
+
+      <div class="col-12 col-md-4 text-center">
+        <ul class="nav justify-content-center gap-3">
+          <li class="nav-item">
+            <a routerLink="/series" class="nav-link p-0 text-secondary">Todas las series</a>
+          </li>
+          <li class="nav-item">
+            <a routerLink="/categorias" class="nav-link p-0 text-secondary">Categorías</a>
+          </li>
+          <li class="nav-item">
+            <a routerLink="/series/nueva" class="nav-link p-0 text-secondary">Añadir serie</a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Copyright -->
+      <div class="col-12 col-md-4 text-center text-md-end">
+        <span class="text-secondary small">
+          © {{ currentYear }} SeriesApp
+        </span>
+      </div>
+    </div>
+  </div>
+</footer>

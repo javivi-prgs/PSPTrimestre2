@@ -1,1 +1,60 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --app-bg: #0f1320;
+  --app-surface: #171d31;
+  --app-surface-2: #1f2740;
+  --app-border: #2e3a5e;
+  --app-text: #f3f5fb;
+  --app-muted: #9aa7c7;
+  --app-accent: #7c5cff;        /* Color principal */
+  --app-accent-hover: #6746f5;
+  --app-accent-2: #22d3ee;      /* Detalle secundario */
+}
+
+html,
+body,
+app-root {
+  min-height: 100%;
+  margin: 0;
+  background-color: #0b0d12;
+}
+.bg-black,
+.home-page.bg-black {
+  background-color: var(--app-bg) !important;
+}
+
+.bg-dark,
+.navbar.bg-dark,
+footer.bg-dark,
+.card.bg-dark,
+.preview-box.bg-dark {
+  background-color: var(--app-surface) !important;
+}
+
+.border-secondary {
+  border-color: var(--app-border) !important;
+}
+
+.text-secondary {
+  color: var(--app-muted) !important;
+}
+
+.text-danger {
+  color: var(--app-accent-2) !important;
+}
+
+.btn-danger {
+  background-color: var(--app-accent) !important;
+  border-color: var(--app-accent) !important;
+  color: #fff !important;
+}
+
+.btn-danger:hover {
+  background-color: var(--app-accent-hover) !important;
+  border-color: var(--app-accent-hover) !important;
+}
+
+.badge.bg-danger.bg-opacity-25 {
+  background-color: rgba(124, 92, 255, 0.18) !important;
+  color: #c4b5fd !important;
+  border-color: rgba(124, 92, 255, 0.5) !important;
+}
