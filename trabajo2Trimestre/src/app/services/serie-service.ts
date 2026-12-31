@@ -114,4 +114,18 @@ export class SerieService {
       this.isMutating.set(false);
     }
   }
+
+  readonly searchQuery = signal<string>('');
+
+  readonly searchResource = httpResource<ApiResponseSeries>(() => {
+    const q = this.searchQuery().trim();
+    if (!q) {
+      return undefined;
+    }
+    return `${environment.urlBase}/search?q=${encodeURIComponent(q)}`;
+  });
+
+  setSearchQuery(query: string): void {
+    this.searchQuery.set(query);
+  }
 }

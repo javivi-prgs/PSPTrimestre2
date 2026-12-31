@@ -29,11 +29,15 @@ export class SerieDetailComponent implements OnInit, OnDestroy {
   readonly newCatImage = signal('');
   readonly confirmDelete = signal(false);
 
+  // Para mostrar los errores de imágenes y categorías
+  readonly imgError = signal('');
+  readonly enviado = signal(false);
+
   // Formulario reactivo con las validaciones de cada campo
   readonly serieForm = this.fb.nonNullable.group({
     titulo: ['', [Validators.required, Validators.minLength(2)]],
     fechaEmision: ['', [Validators.required]],
-    numeroCapitulos: [1, [Validators.required, Validators.min(1)]],
+    numeroCapitulos: [1, [Validators.required, Validators.min(1), Validators.pattern('^[0-9]+$')]],
     sinopsis: ['', [Validators.required, Validators.minLength(5)]],
   });
 
@@ -83,6 +87,11 @@ export class SerieDetailComponent implements OnInit, OnDestroy {
   addImage(): void {
     const url = this.newImgUrl().trim();
     if (!url) return;
+    if (!url.startsWith('http')) {
+      this.imgError.set('La URL debe empezar por http.');
+      return;
+    }
+    this.imgError.set('');
     if (!this.imagenes().includes(url)) {
       this.imagenes.update((list) => [...list, url]);
     }
@@ -133,7 +142,8 @@ export class SerieDetailComponent implements OnInit, OnDestroy {
 
   // Envía el formulario para crear o actualizar la serie y vuelve al listado
   async onSubmit(): Promise<void> {
-    if (this.serieForm.invalid) {
+    this.enviado.set(true);
+    if (this.serieForm.invalid || this.imagenes().length < 3 || this.selectedCategorias().length === 0) {
       this.serieForm.markAllAsTouched();
       return;
     }

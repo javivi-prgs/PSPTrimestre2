@@ -48,12 +48,13 @@
               <p class="text-secondary small mb-3">
                 {{ serieForm.controls.numeroCapitulos.value || 0 }} capítulos
                 @if (serieForm.controls.fechaEmision.value) {
-                  · {{ serieForm.controls.fechaEmision.value | date: 'yyyy' }}
+                  · {{ serieForm.controls.fechaEmision.value | date: 'dd/MM/yyyy' }}
                 }
               </p>
               <div class="d-flex flex-wrap gap-1">
                 @for (cat of selectedCategorias(); track cat.nombre) {
                   <span class="badge bg-danger bg-opacity-25 text-danger border border-danger">
+                    <img [src]="cat.imagen" [alt]="cat.nombre" class="cat-img rounded-circle" />
                     {{ cat.nombre }}
                   </span>
                 }
@@ -115,6 +116,9 @@
                     class="form-control bg-dark text-white border-secondary"
                     formControlName="numeroCapitulos"
                   />
+                  @if (serieForm.controls.numeroCapitulos.invalid && serieForm.controls.numeroCapitulos.touched) {
+                    <div class="text-danger small mt-1">Debe ser un número entero mayor que 0.</div>
+                  }
                 </div>
               </div>
 
@@ -135,7 +139,7 @@
 
               <!-- Imágenes -->
               <div class="border-top border-secondary pt-4">
-                <label class="form-label fw-semibold">Imágenes (URLs)</label>
+                <label class="form-label fw-semibold">Imágenes (URLs, mínimo 3) *</label>
                 <div class="input-group mb-3">
                   <input
                     type="url"
@@ -150,11 +154,18 @@
                     + Añadir
                   </button>
                 </div>
+                @if (imgError()) {
+                  <div class="text-danger small mb-2">{{ imgError() }}</div>
+                }
+                @if (enviado() && imagenes().length < 3) {
+                  <div class="text-danger small mb-2">Añade al menos 3 imágenes.</div>
+                }
 
                 @if (imagenes().length > 0) {
                   <div class="d-grid gap-2">
                     @for (img of imagenes(); track $index) {
                       <div class="d-flex align-items-center justify-content-between bg-dark border border-secondary rounded-3 px-3 py-2 gap-2 img-item-row">
+                        <img [src]="img" alt="Imagen {{ $index + 1 }}" class="miniatura rounded" />
                         <span class="small text-secondary text-truncate flex-grow-1 min-w-0">{{ img }}</span>
                         <button
                           type="button"
@@ -171,7 +182,10 @@
 
               <!-- Categorías -->
               <div class="border-top border-secondary pt-4">
-                <label class="form-label fw-semibold d-block mb-2">Categorías</label>
+                <label class="form-label fw-semibold d-block mb-2">Categorías *</label>
+                @if (enviado() && selectedCategorias().length === 0) {
+                  <div class="text-danger small mb-2">Elige o crea al menos una categoría.</div>
+                }
 
                 @if (serieService.availableCategoria().length > 0) {
                   <div class="d-flex flex-wrap gap-2 mb-3">
@@ -183,6 +197,7 @@
                         [class.btn-outline-light]="!isCategorySelected(cat)"
                         (click)="toggleCategory(cat)"
                       >
+                        <img [src]="cat.imagen" [alt]="cat.nombre" class="cat-img rounded-circle" />
                         {{ cat.nombre }}
                       </button>
                     }

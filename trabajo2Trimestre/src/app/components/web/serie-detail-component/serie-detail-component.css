@@ -68,3 +68,15 @@
   color: #f87171;
 }
 
+.miniatura {
+  width: 40px;
+  height: 56px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.cat-img {
+  width: 20px;
+  height: 20px;
+  object-fit: cover;
+}
